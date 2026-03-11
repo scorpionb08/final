@@ -1,0 +1,821 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UNCCD Quiz — Derecho Internacional Ambiental</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --dark:   #1A3A2A;
+    --mid:    #2D6A4F;
+    --light:  #74C69D;
+    --sand:   #F4E9D6;
+    --sand2:  #EDE0C8;
+    --gold:   #D4A843;
+    --red:    #C0392B;
+    --text:   #1A2E1A;
+    --muted:  #6B7C6B;
+    --white:  #FFFFFF;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--sand);
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* ─── BACKGROUND TEXTURE ─── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 10% 20%, rgba(45,106,79,.13) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 80% at 90% 80%, rgba(116,198,157,.10) 0%, transparent 70%),
+      repeating-linear-gradient(
+        45deg,
+        transparent,
+        transparent 40px,
+        rgba(45,106,79,.03) 40px,
+        rgba(45,106,79,.03) 41px
+      );
+    pointer-events: none;
+  }
+
+  /* ─── PARTICLES ─── */
+  .particle {
+    position: fixed; border-radius: 50%; pointer-events: none; z-index: 0;
+    animation: float linear infinite;
+    opacity: .18;
+  }
+  @keyframes float {
+    0%   { transform: translateY(100vh) rotate(0deg); }
+    100% { transform: translateY(-120px) rotate(720deg); }
+  }
+
+  /* ─── SCREEN WRAPPER ─── */
+  .screen {
+    position: relative; z-index: 1;
+    min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    padding: 2rem;
+  }
+
+  /* ══════════════════════════════════
+     LOGIN
+  ══════════════════════════════════ */
+  .login-card {
+    background: var(--white);
+    border-radius: 24px;
+    padding: 3rem 3.5rem;
+    width: 100%; max-width: 440px;
+    box-shadow: 0 32px 80px rgba(26,58,42,.18), 0 4px 16px rgba(26,58,42,.08);
+    animation: slideUp .6s cubic-bezier(.22,1,.36,1) both;
+  }
+  @keyframes slideUp {
+    from { opacity:0; transform: translateY(40px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+
+  .login-logo {
+    display: flex; align-items: center; gap: .75rem;
+    margin-bottom: 2rem;
+  }
+  .login-logo-icon {
+    width: 48px; height: 48px; border-radius: 12px;
+    background: var(--dark);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem;
+  }
+  .login-logo-text { line-height: 1.1; }
+  .login-logo-text span:first-child {
+    display: block;
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem; font-weight: 700;
+    color: var(--dark);
+    letter-spacing: .5px;
+  }
+  .login-logo-text span:last-child {
+    font-size: .72rem; color: var(--muted); font-weight: 400;
+  }
+
+  .login-card h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.85rem; font-weight: 900;
+    color: var(--dark); margin-bottom: .4rem;
+  }
+  .login-card p {
+    color: var(--muted); font-size: .88rem; margin-bottom: 2.2rem;
+  }
+
+  .field { margin-bottom: 1.3rem; }
+  .field label {
+    display: block; font-size: .78rem; font-weight: 600;
+    letter-spacing: 1px; text-transform: uppercase;
+    color: var(--mid); margin-bottom: .45rem;
+  }
+  .field input {
+    width: 100%; padding: .8rem 1.1rem;
+    border: 2px solid #E0DDD6;
+    border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: .95rem; color: var(--text);
+    background: #FAFAF8;
+    transition: border-color .2s, box-shadow .2s;
+    outline: none;
+  }
+  .field input:focus {
+    border-color: var(--mid);
+    box-shadow: 0 0 0 4px rgba(45,106,79,.12);
+    background: var(--white);
+  }
+
+  .login-btn {
+    width: 100%; padding: .95rem;
+    background: var(--dark);
+    color: var(--white);
+    border: none; border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem; font-weight: 600;
+    cursor: pointer; letter-spacing: .5px;
+    transition: background .2s, transform .15s, box-shadow .2s;
+    margin-top: .4rem;
+  }
+  .login-btn:hover {
+    background: var(--mid);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(45,106,79,.25);
+  }
+  .login-btn:active { transform: translateY(0); }
+
+  .login-err {
+    margin-top: 1rem;
+    padding: .7rem 1rem;
+    background: #FCE8E8;
+    border-radius: 8px;
+    color: var(--red);
+    font-size: .85rem; font-weight: 500;
+    display: none; text-align: center;
+  }
+
+  /* ══════════════════════════════════
+     QUIZ
+  ══════════════════════════════════ */
+  #quiz-screen { display: none; flex-direction: column; align-items: center; padding: 2rem 1rem; }
+
+  .quiz-header {
+    width: 100%; max-width: 780px;
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 1.8rem;
+    animation: slideUp .5s cubic-bezier(.22,1,.36,1) both;
+  }
+  .quiz-brand {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem; font-weight: 700; color: var(--dark);
+    display: flex; align-items: center; gap: .5rem;
+  }
+  .quiz-brand .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--light); display: inline-block; }
+  .quiz-user {
+    font-size: .82rem; color: var(--muted);
+    background: var(--white); padding: .3rem .8rem;
+    border-radius: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,.07);
+  }
+  .quiz-user strong { color: var(--mid); }
+
+  /* PROGRESS */
+  .progress-wrap {
+    width: 100%; max-width: 780px; margin-bottom: 1.5rem;
+    animation: slideUp .5s .05s cubic-bezier(.22,1,.36,1) both;
+  }
+  .progress-meta {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: .5rem;
+  }
+  .progress-label { font-size: .78rem; color: var(--muted); font-weight: 500; }
+  .progress-count { font-size: .78rem; color: var(--mid); font-weight: 700; }
+  .progress-bar-bg {
+    height: 6px; background: var(--sand2); border-radius: 99px; overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%; background: linear-gradient(90deg, var(--mid), var(--light));
+    border-radius: 99px;
+    transition: width .5s cubic-bezier(.22,1,.36,1);
+  }
+
+  /* SCORE BADGES */
+  .score-badges {
+    display: flex; gap: .75rem; margin-bottom: 1.6rem;
+    animation: slideUp .5s .1s cubic-bezier(.22,1,.36,1) both;
+  }
+  .badge {
+    padding: .35rem .9rem;
+    border-radius: 20px;
+    font-size: .78rem; font-weight: 600;
+    display: flex; align-items: center; gap: .4rem;
+  }
+  .badge-correct { background: #E8F5EE; color: var(--mid); }
+  .badge-wrong   { background: #FCE8E8; color: var(--red); }
+  .badge-dot { width: 7px; height: 7px; border-radius: 50%; }
+  .badge-correct .badge-dot { background: var(--mid); }
+  .badge-wrong   .badge-dot { background: var(--red); }
+
+  /* CATEGORY TAG */
+  .category-tag {
+    display: inline-block;
+    background: var(--dark);
+    color: var(--light);
+    font-size: .7rem; font-weight: 600;
+    letter-spacing: 1.5px; text-transform: uppercase;
+    padding: .3rem .85rem;
+    border-radius: 20px;
+    margin-bottom: 1rem;
+  }
+
+  /* QUESTION CARD */
+  .question-card {
+    width: 100%; max-width: 780px;
+    background: var(--white);
+    border-radius: 20px;
+    padding: 2.2rem 2.5rem;
+    box-shadow: 0 16px 48px rgba(26,58,42,.12), 0 2px 8px rgba(26,58,42,.06);
+    animation: slideUp .5s .15s cubic-bezier(.22,1,.36,1) both;
+  }
+
+  .q-number {
+    font-size: .75rem; color: var(--muted); font-weight: 500;
+    letter-spacing: .5px; margin-bottom: .8rem;
+  }
+  .q-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.35rem; font-weight: 700;
+    color: var(--dark); line-height: 1.5;
+    margin-bottom: 1.8rem;
+  }
+
+  .options { display: grid; gap: .75rem; }
+  .option {
+    display: flex; align-items: flex-start; gap: 1rem;
+    padding: 1rem 1.2rem;
+    border: 2px solid #E8E4DC;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: border-color .2s, background .2s, transform .15s, box-shadow .2s;
+    background: #FAFAF8;
+  }
+  .option:hover:not(.disabled) {
+    border-color: var(--mid);
+    background: #F0F7F3;
+    transform: translateX(4px);
+    box-shadow: 0 4px 16px rgba(45,106,79,.1);
+  }
+  .option.disabled { cursor: default; }
+
+  .option-letter {
+    width: 32px; height: 32px; border-radius: 8px;
+    background: var(--sand2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: .8rem; font-weight: 700; color: var(--mid);
+    flex-shrink: 0;
+    transition: background .2s, color .2s;
+  }
+  .option-text {
+    font-size: .93rem; color: var(--text); line-height: 1.5;
+    padding-top: 4px;
+  }
+
+  /* OPTION STATES */
+  .option.correct {
+    border-color: var(--mid);
+    background: #E8F5EE;
+  }
+  .option.correct .option-letter { background: var(--mid); color: var(--white); }
+
+  .option.wrong {
+    border-color: var(--red);
+    background: #FCE8E8;
+  }
+  .option.wrong .option-letter { background: var(--red); color: var(--white); }
+
+  .option.reveal {
+    border-color: var(--mid);
+    background: rgba(116,198,157,.12);
+    opacity: .8;
+  }
+
+  /* FEEDBACK */
+  .feedback {
+    margin-top: 1.4rem;
+    padding: 1rem 1.2rem;
+    border-radius: 12px;
+    font-size: .88rem; line-height: 1.6;
+    display: none;
+    animation: fadeIn .3s ease both;
+  }
+  @keyframes fadeIn { from { opacity:0; transform: translateY(6px); } to { opacity:1; transform:none; } }
+  .feedback.correct-fb { background: #E8F5EE; border-left: 4px solid var(--mid); color: var(--dark); }
+  .feedback.wrong-fb   { background: #FCE8E8; border-left: 4px solid var(--red);  color: var(--text); }
+  .feedback strong { color: var(--mid); }
+  .feedback.wrong-fb strong { color: var(--red); }
+
+  /* NEXT BTN */
+  .next-btn {
+    margin-top: 1.5rem;
+    padding: .85rem 2rem;
+    background: var(--dark);
+    color: var(--white);
+    border: none; border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: .95rem; font-weight: 600;
+    cursor: pointer; display: none;
+    transition: background .2s, transform .15s, box-shadow .2s;
+    float: right;
+  }
+  .next-btn:hover {
+    background: var(--mid);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(45,106,79,.25);
+  }
+  .clearfix::after { content: ''; display: block; clear: both; }
+
+  /* ══════════════════════════════════
+     RESULTS SCREEN
+  ══════════════════════════════════ */
+  #result-screen {
+    display: none; flex-direction: column; align-items: center;
+    justify-content: center; padding: 2rem; min-height: 100vh;
+  }
+  .result-card {
+    width: 100%; max-width: 540px;
+    background: var(--white);
+    border-radius: 24px;
+    padding: 3rem;
+    box-shadow: 0 32px 80px rgba(26,58,42,.18);
+    text-align: center;
+    animation: slideUp .6s cubic-bezier(.22,1,.36,1) both;
+  }
+  .result-emoji { font-size: 4rem; margin-bottom: 1rem; }
+  .result-card h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem; font-weight: 900; color: var(--dark);
+    margin-bottom: .5rem;
+  }
+  .result-card p { color: var(--muted); font-size: .92rem; margin-bottom: 2rem; }
+  .result-score {
+    font-size: 5rem; font-weight: 900;
+    font-family: 'Playfair Display', serif;
+    color: var(--mid);
+    line-height: 1;
+    margin-bottom: .3rem;
+  }
+  .result-out { font-size: 1rem; color: var(--muted); margin-bottom: 2rem; }
+  .result-bar-wrap {
+    background: var(--sand2); border-radius: 99px;
+    height: 10px; margin: 0 auto 2rem; width: 80%;
+    overflow: hidden;
+  }
+  .result-bar {
+    height: 100%;
+    background: linear-gradient(90deg, var(--mid), var(--light));
+    border-radius: 99px;
+    transition: width 1s cubic-bezier(.22,1,.36,1) .3s;
+  }
+  .result-msg {
+    font-size: .9rem; font-weight: 500; color: var(--text);
+    background: var(--sand); border-radius: 10px;
+    padding: .75rem 1rem; margin-bottom: 2rem;
+  }
+  .restart-btn {
+    padding: .9rem 2.5rem;
+    background: var(--dark);
+    color: var(--white);
+    border: none; border-radius: 10px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: .95rem; font-weight: 600;
+    cursor: pointer;
+    transition: background .2s, transform .15s;
+  }
+  .restart-btn:hover { background: var(--mid); transform: translateY(-1px); }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 600px) {
+    .login-card { padding: 2rem 1.5rem; }
+    .question-card { padding: 1.5rem; }
+    .q-text { font-size: 1.1rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- PARTICLES -->
+<script>
+  for (let i = 0; i < 12; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    const s = 6 + Math.random() * 14;
+    p.style.cssText = `
+      width:${s}px;height:${s}px;
+      left:${Math.random()*100}vw;
+      background:${Math.random()>.5?'#74C69D':'#D4A843'};
+      animation-duration:${8+Math.random()*12}s;
+      animation-delay:-${Math.random()*15}s;
+      opacity:${.06+Math.random()*.14};
+    `;
+    document.body.appendChild(p);
+  }
+</script>
+
+<!-- ═══════════ LOGIN ═══════════ -->
+<div class="screen" id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">
+      <div class="login-logo-icon">🌍</div>
+      <div class="login-logo-text">
+        <span>UNCCD Quiz</span>
+        <span>Derecho Internacional Ambiental</span>
+      </div>
+    </div>
+    <h1>Bienvenido</h1>
+    <p>Inicia sesión para comenzar el cuestionario</p>
+    <div class="field">
+      <label>Usuario</label>
+      <input type="text" id="inp-user" placeholder="tu usuario" autocomplete="username">
+    </div>
+    <div class="field">
+      <label>Contraseña</label>
+      <input type="password" id="inp-pass" placeholder="••••••••" autocomplete="current-password">
+    </div>
+    <button class="login-btn" onclick="doLogin()">Entrar →</button>
+    <div class="login-err" id="login-err">Usuario o contraseña incorrectos</div>
+  </div>
+</div>
+
+<!-- ═══════════ QUIZ ═══════════ -->
+<div class="screen" id="quiz-screen" style="flex-direction:column;align-items:center;">
+  <div class="quiz-header">
+    <div class="quiz-brand"><span class="dot"></span> UNCCD Quiz</div>
+    <div class="quiz-user">Hola, <strong id="uname"></strong></div>
+  </div>
+  <div class="progress-wrap">
+    <div class="progress-meta">
+      <span class="progress-label" id="prog-label">Pregunta 1 de 20</span>
+      <span class="progress-count" id="prog-pct">0%</span>
+    </div>
+    <div class="progress-bar-bg"><div class="progress-bar-fill" id="prog-fill" style="width:0%"></div></div>
+  </div>
+  <div class="score-badges">
+    <div class="badge badge-correct"><span class="badge-dot"></span> Correctas: <strong id="sc-ok">0</strong></div>
+    <div class="badge badge-wrong"><span class="badge-dot"></span> Incorrectas: <strong id="sc-no">0</strong></div>
+  </div>
+  <div class="question-card" id="q-card">
+    <div class="category-tag" id="q-cat">Tema</div>
+    <div class="q-number" id="q-num">Pregunta 1</div>
+    <div class="q-text" id="q-text">…</div>
+    <div class="options" id="q-opts"></div>
+    <div class="feedback" id="q-feedback"></div>
+    <div class="clearfix">
+      <button class="next-btn" id="next-btn" onclick="nextQ()">Siguiente →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ RESULTADOS ═══════════ -->
+<div class="screen" id="result-screen" style="flex-direction:column;align-items:center;justify-content:center;">
+  <div class="result-card">
+    <div class="result-emoji" id="res-emoji">🏆</div>
+    <h2 id="res-title">¡Excelente!</h2>
+    <p id="res-sub">Has completado el cuestionario UNCCD</p>
+    <div class="result-score" id="res-score">0</div>
+    <div class="result-out" id="res-out">de 20 correctas</div>
+    <div class="result-bar-wrap"><div class="result-bar" id="res-bar" style="width:0%"></div></div>
+    <div class="result-msg" id="res-msg"></div>
+    <button class="restart-btn" onclick="restart()">Volver a intentar 🔄</button>
+  </div>
+</div>
+
+<script>
+// ─────────────────────────────────────────────────────
+//  LOGIN
+// ─────────────────────────────────────────────────────
+function doLogin() {
+  const u = document.getElementById('inp-user').value.trim();
+  const p = document.getElementById('inp-pass').value.trim();
+  const err = document.getElementById('login-err');
+  if (u === 'fonsecadiff' && p === 'copo') {
+    document.getElementById('login-screen').style.display = 'none';
+    const qs = document.getElementById('quiz-screen');
+    qs.style.display = 'flex';
+    document.getElementById('uname').textContent = 'fonsecadiff';
+    startQuiz();
+  } else {
+    err.style.display = 'block';
+    err.style.animation = 'none';
+    setTimeout(() => err.style.animation = 'fadeIn .3s ease both', 10);
+  }
+}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter') {
+    const ls = document.getElementById('login-screen');
+    if (ls.style.display !== 'none' && !ls.style.display || ls.offsetParent) doLogin();
+  }
+});
+
+// ─────────────────────────────────────────────────────
+//  PREGUNTAS
+// ─────────────────────────────────────────────────────
+const QUESTIONS = [
+  // ── APROBACIÓN / INSTANCIA
+  {
+    cat: "Aprobación e Instancia",
+    q: "¿En qué instancia fue aprobada la UNCCD?",
+    opts: ["Organización de Estados Americanos (OEA)","Tratado multilateral universal bajo el sistema de Naciones Unidas","Convenio bilateral entre Francia y África","Liga de Estados Árabes"],
+    ans: 1,
+    exp: "La UNCCD es un tratado <strong>multilateral universal</strong> bajo el sistema de la ONU. No es de la OEA, ni árabe, ni bilateral."
+  },
+  {
+    cat: "Aprobación e Instancia",
+    q: "¿Qué resolución de la Asamblea General de la ONU mandató la negociación de la UNCCD?",
+    opts: ["Resolución 47/100","Resolución 47/188","Resolución 44/228","Resolución 51/100"],
+    ans: 1,
+    exp: "La <strong>Resolución 47/188</strong> de diciembre de 1992 mandató la negociación de la Convención y estableció la secretaría provisional."
+  },
+  {
+    cat: "Fechas Clave",
+    q: "¿Cuándo fue adoptado el texto de la UNCCD?",
+    opts: ["14 de octubre de 1994","17 de junio de 1994","26 de diciembre de 1996","22 de diciembre de 1992"],
+    ans: 1,
+    exp: "El texto fue adoptado el <strong>17 de junio de 1994</strong> en París."
+  },
+  {
+    cat: "Fechas Clave",
+    q: "¿Cuándo quedó abierta la Convención a la firma por primera vez?",
+    opts: ["17 de junio de 1994","26 de diciembre de 1996","14 y 15 de octubre de 1994","13 de octubre de 1995"],
+    ans: 2,
+    exp: "La Convención quedó abierta a la firma el <strong>14 y 15 de octubre de 1994</strong> en París, y luego en Nueva York hasta el 13 de octubre de 1995."
+  },
+  {
+    cat: "Fechas Clave",
+    q: "¿Hasta cuándo estuvo abierta la firma de la UNCCD en la sede de la ONU en Nueva York?",
+    opts: ["17 de junio de 1995","13 de octubre de 1995","26 de diciembre de 1996","15 de octubre de 1994"],
+    ans: 1,
+    exp: "La firma estuvo abierta en la sede de la ONU en Nueva York hasta el <strong>13 de octubre de 1995</strong> (Art. 33)."
+  },
+  // ── ENTRADA EN VIGOR
+  {
+    cat: "Entrada en Vigor",
+    q: "¿Cuántos instrumentos de ratificación se requerían para que la UNCCD entrara en vigor? (Art. 36)",
+    opts: ["25","40","50","100"],
+    ans: 2,
+    exp: "La Convención requería el depósito del <strong>instrumento número 50</strong> de ratificación, aceptación, aprobación o adhesión (Art. 36.1)."
+  },
+  {
+    cat: "Entrada en Vigor",
+    q: "¿Cuántos días después del instrumento número 50 entró en vigor la UNCCD?",
+    opts: ["30 días","60 días","90 días","180 días"],
+    ans: 2,
+    exp: "La Convención entró en vigor al <strong>nonagésimo día (90 días)</strong> contado desde el depósito del instrumento nº 50 (Art. 36.1)."
+  },
+  {
+    cat: "Entrada en Vigor",
+    q: "Para un Estado que ratifica la UNCCD DESPUÉS de la entrada en vigor general, ¿cuándo le aplica la Convención?",
+    opts: ["Inmediatamente al depositar el instrumento","A los 30 días","A los 90 días desde su propio depósito","Al año siguiente"],
+    ans: 2,
+    exp: "Para adhesiones tardías, la Convención entra en vigor a los <strong>90 días desde su propio depósito</strong> del instrumento (Art. 36.2)."
+  },
+  {
+    cat: "Entrada en Vigor",
+    q: "¿El instrumento depositado por una organización regional de integración económica cuenta como adicional al de sus Estados miembros?",
+    opts: ["Sí, siempre cuenta doble","No, no se cuenta adicional al de sus miembros","Solo si ningún miembro ha ratificado","Depende de la organización"],
+    ans: 1,
+    exp: "El instrumento de una organización regional de integración económica <strong>NO se cuenta adicional</strong> al de sus Estados miembros — no se puede inflar el conteo (Art. 36.3)."
+  },
+  {
+    cat: "Entrada en Vigor",
+    q: "¿Quién desempeñó las funciones de Secretaría de forma provisional hasta la primera COP?",
+    opts: ["El PNUMA","La secretaría establecida por la Res. 47/188 de la AGNU","El Banco Mundial","La Secretaría de la CMNUCC"],
+    ans: 1,
+    exp: "Las funciones de Secretaría fueron desempeñadas provisionalmente por la secretaría establecida por la <strong>Resolución 47/188 de la Asamblea General</strong> (Art. 35)."
+  },
+  // ── ENMIENDAS
+  {
+    cat: "Enmiendas",
+    q: "¿En qué tipo de sesión de la COP se deben aprobar las enmiendas a la Convención? (Art. 30)",
+    opts: ["Período extraordinario de sesiones","Período ordinario de sesiones","Sesión de emergencia","Puede ser cualquier tipo de sesión"],
+    ans: 1,
+    exp: "Las enmiendas a la Convención deben aprobarse en un <strong>período ordinario de sesiones</strong> de la COP (Art. 30.2)."
+  },
+  {
+    cat: "Enmiendas",
+    q: "¿Con cuánta antelación debe circular el texto de una enmienda antes de la sesión de aprobación?",
+    opts: ["1 mes","3 meses","6 meses","1 año"],
+    ans: 2,
+    exp: "La Secretaría debe comunicar el texto del proyecto de enmienda a las Partes al menos <strong>6 meses antes</strong> de la sesión (Art. 30.2)."
+  },
+  {
+    cat: "Enmiendas",
+    q: "Si no se logra consenso en una enmienda, ¿qué mayoría se requiere?",
+    opts: ["Mayoría simple","Mayoría absoluta","Mayoría de dos tercios de Partes presentes y votantes","Unanimidad"],
+    ans: 2,
+    exp: "Si se agota el consenso, la enmienda se aprueba por <strong>mayoría de dos tercios</strong> de las Partes presentes y votantes (Art. 30.3)."
+  },
+  {
+    cat: "Enmiendas",
+    q: "¿Cuándo entran en vigor los anexos no regionales aprobados, salvo notificación de no aceptación?",
+    opts: ["90 días después de comunicados","6 meses después de comunicados","1 año después","Al momento de aprobarse"],
+    ans: 1,
+    exp: "Los anexos no regionales entran en vigor <strong>6 meses</strong> después de que el Depositario los haya comunicado, salvo que una Parte notifique su no aceptación dentro de ese plazo (Art. 31.2)."
+  },
+  // ── RESERVAS Y DENUNCIA
+  {
+    cat: "Reservas",
+    q: "¿Pueden los Estados formular reservas a la UNCCD? (Art. 37)",
+    opts: ["Sí, con aprobación de la COP","Sí, solo a los Anexos","No, está absolutamente prohibido","Solo países desarrollados pueden hacerlo"],
+    ans: 2,
+    exp: "El Art. 37 establece categóricamente: <strong>'No se podrán formular reservas a la presente Convención.'</strong> La prohibición es absoluta y sin excepciones."
+  },
+  {
+    cat: "Denuncia",
+    q: "¿Después de cuántos años una Parte puede denunciar la UNCCD? (Art. 38)",
+    opts: ["1 año desde la entrada en vigor para esa Parte","2 años","3 años","5 años"],
+    ans: 2,
+    exp: "Una Parte puede denunciar la Convención únicamente después de que hayan transcurrido <strong>3 años</strong> desde la entrada en vigor para esa Parte (Art. 38.1)."
+  },
+  {
+    cat: "Denuncia",
+    q: "¿Cuándo surte efecto una denuncia de la UNCCD? (Art. 38)",
+    opts: ["Inmediatamente al notificar","A los 6 meses de la notificación","Al año de recibida la notificación por el Depositario","A los 3 años"],
+    ans: 2,
+    exp: "La denuncia surte efecto <strong>1 año</strong> después de que el Depositario reciba la notificación correspondiente, o en la fecha posterior que se indique (Art. 38.2)."
+  },
+  // ── SOLUCIÓN DE CONTROVERSIAS
+  {
+    cat: "Solución de Controversias",
+    q: "¿Cuál es el PRIMER mecanismo de solución de controversias según el Art. 28?",
+    opts: ["Arbitraje internacional","Corte Internacional de Justicia","Negociación directa u otro medio pacífico","Conciliación obligatoria"],
+    ans: 2,
+    exp: "El Art. 28 establece que cualquier controversia se resuelve primero mediante <strong>negociación u otro medio pacífico</strong> elegido por las partes."
+  },
+  {
+    cat: "Solución de Controversias",
+    q: "El arbitraje y la sumisión a la Corte Internacional de Justicia en la UNCCD son mecanismos...",
+    opts: ["Obligatorios para todas las Partes","Voluntarios, mediante declaración al ratificar o posteriormente","Solo para países en desarrollo","Exclusivos para controversias sobre dinero"],
+    ans: 1,
+    exp: "El arbitraje y la CIJ son <strong>voluntarios</strong>: requieren una declaración expresa de la Parte al ratificar o en cualquier momento posterior (Art. 28.2)."
+  },
+  {
+    cat: "Solución de Controversias",
+    q: "Si dos Partes no resuelven su controversia en 12 meses y no comparten el mismo mecanismo, ¿qué ocurre?",
+    opts: ["La controversia queda sin resolver","Cualquiera puede solicitar conciliación obligatoria","Se eleva automáticamente a la CIJ","La COP decide el mecanismo"],
+    ans: 1,
+    exp: "Si transcurren <strong>12 meses</strong> sin acuerdo y las partes no comparten el mismo mecanismo, cualquiera de ellas puede someter la controversia a <strong>conciliación obligatoria</strong> (Art. 28.6)."
+  },
+];
+
+// ─────────────────────────────────────────────────────
+//  ESTADO DEL JUEGO
+// ─────────────────────────────────────────────────────
+let questions = [], idx = 0, correct = 0, wrong = 0, answered = false;
+
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i+1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function startQuiz() {
+  questions = shuffle(QUESTIONS);
+  idx = 0; correct = 0; wrong = 0;
+  document.getElementById('sc-ok').textContent = 0;
+  document.getElementById('sc-no').textContent = 0;
+  renderQ();
+}
+
+function renderQ() {
+  answered = false;
+  const q = questions[idx];
+  const total = questions.length;
+
+  // progress
+  document.getElementById('prog-label').textContent = `Pregunta ${idx+1} de ${total}`;
+  const pct = Math.round((idx / total) * 100);
+  document.getElementById('prog-pct').textContent = pct + '%';
+  document.getElementById('prog-fill').style.width = pct + '%';
+
+  document.getElementById('q-cat').textContent = q.cat;
+  document.getElementById('q-num').textContent = `Pregunta ${idx+1}`;
+  document.getElementById('q-text').textContent = q.q;
+
+  const letters = ['A','B','C','D'];
+  const optsEl = document.getElementById('q-opts');
+  optsEl.innerHTML = '';
+  q.opts.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'option';
+    div.innerHTML = `<div class="option-letter">${letters[i]}</div><div class="option-text">${opt}</div>`;
+    div.onclick = () => pick(i);
+    optsEl.appendChild(div);
+  });
+
+  const fb = document.getElementById('q-feedback');
+  fb.style.display = 'none'; fb.className = 'feedback';
+  const nb = document.getElementById('next-btn');
+  nb.style.display = 'none';
+  nb.textContent = (idx === questions.length - 1) ? 'Ver resultados →' : 'Siguiente →';
+
+  // animate card
+  const card = document.getElementById('q-card');
+  card.style.animation = 'none';
+  setTimeout(() => card.style.animation = 'slideUp .4s cubic-bezier(.22,1,.36,1) both', 10);
+}
+
+function pick(i) {
+  if (answered) return;
+  answered = true;
+  const q = questions[idx];
+  const opts = document.querySelectorAll('.option');
+
+  opts.forEach(o => o.classList.add('disabled'));
+
+  if (i === q.ans) {
+    opts[i].classList.add('correct');
+    correct++;
+    document.getElementById('sc-ok').textContent = correct;
+    showFeedback(true, q.exp);
+  } else {
+    opts[i].classList.add('wrong');
+    opts[q.ans].classList.add('reveal');
+    wrong++;
+    document.getElementById('sc-no').textContent = wrong;
+    showFeedback(false, q.exp);
+  }
+
+  document.getElementById('next-btn').style.display = 'block';
+}
+
+function showFeedback(ok, exp) {
+  const fb = document.getElementById('q-feedback');
+  fb.className = 'feedback ' + (ok ? 'correct-fb' : 'wrong-fb');
+  fb.innerHTML = (ok ? '✅ <strong>¡Correcto!</strong> ' : '❌ <strong>Incorrecto.</strong> ') + exp;
+  fb.style.display = 'block';
+}
+
+function nextQ() {
+  idx++;
+  if (idx >= questions.length) {
+    showResults();
+  } else {
+    renderQ();
+  }
+}
+
+function showResults() {
+  document.getElementById('quiz-screen').style.display = 'none';
+  const rs = document.getElementById('result-screen');
+  rs.style.display = 'flex';
+
+  const total = questions.length;
+  const pct = Math.round((correct / total) * 100);
+
+  document.getElementById('res-score').textContent = correct;
+  document.getElementById('res-out').textContent = `de ${total} correctas`;
+
+  setTimeout(() => {
+    document.getElementById('res-bar').style.width = pct + '%';
+  }, 100);
+
+  let emoji, title, msg;
+  if (pct >= 90) {
+    emoji = '🏆'; title = '¡Excelente dominio!';
+    msg = 'Tienes un conocimiento sobresaliente de la UNCCD. ¡Listo para la exposición!';
+  } else if (pct >= 70) {
+    emoji = '🎓'; title = '¡Muy bien!';
+    msg = 'Buen manejo del tema. Repasa las preguntas que fallaste y estarás listo.';
+  } else if (pct >= 50) {
+    emoji = '📖'; title = 'Sigue estudiando';
+    msg = 'Vas por buen camino. Te recomendamos repasar especialmente Entrada en Vigor y Controversias.';
+  } else {
+    emoji = '💪'; title = 'A repasar más';
+    msg = 'Necesitas reforzar los conceptos. Vuelve a leer el material y tenta de nuevo.';
+  }
+
+  document.getElementById('res-emoji').textContent = emoji;
+  document.getElementById('res-title').textContent = title;
+  document.getElementById('res-msg').textContent = msg;
+}
+
+function restart() {
+  document.getElementById('result-screen').style.display = 'none';
+  const qs = document.getElementById('quiz-screen');
+  qs.style.display = 'flex';
+  startQuiz();
+}
+</script>
+</body>
+</html>
